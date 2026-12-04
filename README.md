@@ -195,3 +195,79 @@ Estudiantes
 
 - Gabriel Méndez Cantillano
 - Isaac Peña Brenes
+
+<img width="565" height="210" alt="Misión Órbita" src="https://github.com/user-attachments/assets/cc36fe8e-1b6f-47c8-98c7-87f8b3657933" />Misión Órbita
+
+Avance del proyecto: Ejecución de la misión
+
+Descripción del proyecto
+
+Misión Órbita es un simulador de exploración espacial desarrollado en Python. En este segundo avance se implementan cuatro programas independientes que representan la ejecución de una misión espacial, desde la selección del destino hasta el regreso de la tripulación o el cálculo de su supervivencia.
+
+Ejercicios incluidos
+
+Ejercicio 5 – Selección del destino y autorización de la misión: permite seleccionar entre Luna, Marte y Europa, calcula los recursos necesarios y determina si se puede autorizar el lanzamiento.
+
+Ejercicio 6 – Simulación del viaje hacia el destino: simula el consumo diario de combustible, oxígeno, energía y provisiones durante el viaje de ida.
+
+Ejercicio 7 – Actividades de exploración científica: permite realizar actividades científicas, administrar los recursos disponibles y acumular puntos de exploración.
+
+Ejercicio 8 – Evaluación del regreso y supervivencia: simula el viaje de regreso y calcula los días de supervivencia de la tripulación si queda varada.
+
+Requisitos
+
+Python 3 instalado.
+Visual Studio Code o una terminal compatible.
+No se requieren librerías externas.
+
+Instrucciones para ejecutar los ejercicios
+
+1. Descargar o clonar el repositorio en el equipo.
+2. Abrir la carpeta principal del repositorio en Visual Studio Code.
+3. Abrir una terminal desde la carpeta principal del proyecto.
+4. Ejecutar el comando correspondiente al ejercicio que se desea probar.
+
+Comandos de ejecución
+
+Ejercicio 5 – Selección del destino
+python "03_Ejercicios.py/Avance_2_ejercisios/ejercisio_#5.py"
+
+Ejercicio 6 – Simulación del viaje
+python "03_Ejercicios.py/Avance_2_ejercisios/ejercisio_#6.py"
+
+Ejercicio 7 – Exploración científica
+python "03_Ejercicios.py/Avance_2_ejercisios/ejercicio_7_exploracion.py"
+
+Ejercicio 8 – Regreso y supervivencia
+python "03_Ejercicios.py/Avance_2_ejercisios/ejercicio_8_regreso.py"
+
+Ingresar los datos solicitados directamente en la consola y verificar los resultados mostrados.
+
+Estado del proyecto
+finalizado.
+
+Información académica
+
+Universidad
+
+CENFOTEC
+
+Principios de programación 1
+
+SOFT-01
+
+Fecha de desarrollo
+
+11/15/26
+
+Estudiantes
+
+- Gabriel Méndez Cantillano
+- Isaac Peña Brenes
+
+
+
+
+
+
+
