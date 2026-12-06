@@ -1,15 +1,10 @@
-# ============================================================
-# Archivo: mision_orbita_impares.py
-# Curso: SOFT-01 Principios de Programación 1 - Sección SCP0
-# Integrantes: Nombre Apellido 1, Nombre Apellido 2, ...
-# Fecha: 04/12/2026        Versión: 1.0
-# Descripción: Rutinas impares del sistema integrado Misión Órbita
-#              (1, 3, 5, 7, 9, 11, 13, 15 y 17).
-# NOTA: este archivo solo reúne las rutinas impares. Para ejecutarlo
-#       también hacen falta las rutinas auxiliares (registrarEvento,
-#       leerEntero, mostrarMenu) y las pares (prepararMision,
-#       autorizarLanzamiento, ejecutarExploracion, etc.).
-# ============================================================
+# ===============================================================
+# Archivo: mision_robita_Final
+# Curso: SOFT-01 Principios de Programacion 1 - Seccion SCP0
+# Integrantes: Isaac Peña Brenes, Juan Mendez Cantillano
+# Fecha 18/10/2026            Versión: 1.2
+# Descripción: Proyecto final.
+#================================================================
 
 
 # ============================================================
@@ -70,7 +65,7 @@ PUNTOS_MUESTRA = 20
 COSTO_ENERGIA_OBSERVACION = 5
 PUNTOS_OBSERVACION = 8
 
-# --- Destinos: tupla (información fija) + diccionario (datos por destino) ---
+# --- Destinos: tupla (información fija) 
 DESTINOS_NOMBRES = ("Luna", "Marte", "Europa")
 DESTINOS_INFO = {
     "Luna": {"nombre": "Luna", "diasIda": 3, "diasRegreso": 3, "valorCientifico": 30},
