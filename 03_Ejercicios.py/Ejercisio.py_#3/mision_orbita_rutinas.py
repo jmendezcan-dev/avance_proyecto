@@ -1,14 +1,15 @@
 # ===============================================================
-# Archivo: mision_robita_Final
+# Archivo: mision_orbita_actualizado.py
 # Curso: SOFT-01 Principios de Programacion 1 - Seccion SCP0
 # Integrantes: Isaac Peña Brenes, Juan Mendez Cantillano
-# Fecha 18/10/2026            Versión: 1.2
+# Fecha 06/12/2026            Versión: 1.3
 # Descripción: Proyecto final.
 #================================================================
 
 CONSUMO_COMBUSTIBLE_DIA = 8
 RESERVA_COMBUSTIBLE = 10
 MARGEN_COMBUSTIBLE_MINIMO = 10
+MARGEN_RECURSOS_MINIMO = 10
 CONSUMO_OXIGENO_TRIPULANTE_DIA = 2
 EMERGENCIA_OXIGENO = 5
 CONSUMO_ENERGIA_DIA = 5
@@ -29,7 +30,7 @@ ESTADO_NO_AUTORIZADA = "No autorizada"
 ESTADO_EN_DESTINO = "En destino"
 ESTADO_FALLIDO = "Fallido"
 ESTADO_REGRESO_POSIBLE = "Regreso posible"
-ESTADO_ATASCADA = "Tripulación atacasda"
+ESTADO_VARADA = "Tripulación varada"
 
 # INCIDENTES MISIÓN
 INCIDENTE_NINGUNO = 1
@@ -145,9 +146,18 @@ def calcularRecursosRequeridos(diasViaje, tripulantes):
     }
 
 
-def prepararMision():
-    """Solicita los datos de una nueva misión y crea su estado."""
-    print("\n--- Preparar nueva misión ---")
+def prepararMision(bitacora):
+    """
+    Solicita los datos de una misión, calcula sus recursos requeridos,
+    construye el diccionario de estado y registra su creación.
+
+    Parámetros:
+        bitacora (list): lista de eventos de la misión en orden cronológico.
+
+    Retorna:
+        dict: diccionario con los datos y el estado inicial de la misión.
+    """
+    print("\\n--- Preparar nueva misión ---")
     nombre = input("Nombre de la misión: ").strip()
     while nombre == "":
         print("El nombre no puede quedar vacío.")
@@ -163,7 +173,7 @@ def prepararMision():
 
     requeridos = calcularRecursosRequeridos(destino["diasIda"], tripulantes)
 
-    return {
+    mision = {
         "nombre": nombre,
         "tripulantes": tripulantes,
         "destino": destino["nombre"],
@@ -183,6 +193,12 @@ def prepararMision():
         "diasSupervivencia": 0,
         "recursoCritico": "",
     }
+
+    bitacora.append(
+        f"Misión creada: {mision['nombre']} hacia {mision['destino']}."
+    )
+    return mision
+
 
 
 def verificarCombustible(combustible, combustibleIda, combustibleRegreso):
@@ -210,8 +226,21 @@ def verificarCombustible(combustible, combustibleIda, combustibleRegreso):
 
 
 def verificarRecursosTripulacion(oxigeno, oxigenoRequerido, provisiones, provisionesRequeridas):
-    """Verifica si hay oxígeno y provisiones para la tripulación."""
-    abastecida = oxigeno >= oxigenoRequerido and provisiones >= provisionesRequeridas
+    """
+    Comprueba que el oxígeno y las provisiones cubran las necesidades de la tripulación.
+
+    Parámetros:
+        oxigeno (int): unidades de oxígeno disponibles.
+        oxigenoRequerido (int): unidades de oxígeno necesarias.
+        provisiones (int): unidades de provisiones disponibles.
+        provisionesRequeridas (int): unidades de provisiones necesarias.
+
+    Retorna:
+        bool: True únicamente si ambos recursos son suficientes.
+    """
+    oxigenoSuficiente = oxigeno >= oxigenoRequerido
+    provisionesSuficientes = provisiones >= provisionesRequeridas
+    abastecida = oxigenoSuficiente and provisionesSuficientes
 
     if abastecida:
         print("La nave posee recursos suficientes para la tripulación.")
@@ -221,20 +250,67 @@ def verificarRecursosTripulacion(oxigeno, oxigenoRequerido, provisiones, provisi
     return abastecida
 
 
-def determinarNivelRiesgo(combustibleAdicional, tripulacionAbastecida):
-    """Clasifica el riesgo de la misión según el margen de combustible y el soporte de la tripulación."""
-    if combustibleAdicional < 0 or not tripulacionAbastecida:
-        return RIESGO_ALTO
-    if combustibleAdicional < MARGEN_COMBUSTIBLE_MINIMO:
+def determinarNivelRiesgo(
+    combustibleSuficiente,
+    combustibleAdicional,
+    oxigenoSuficiente,
+    oxigenoAdicional,
+    energiaSuficiente,
+    energiaAdicional,
+    provisionesSuficientes,
+    provisionesAdicionales,
+):
+    """
+    Clasifica el riesgo según la suficiencia y los márgenes de los recursos.
+
+    Parámetros:
+        combustibleSuficiente (bool): indica si alcanza para ida, regreso y reserva.
+        combustibleAdicional (int): combustible disponible después de cubrir lo requerido.
+        oxigenoSuficiente (bool): indica si el oxígeno alcanza lo requerido.
+        oxigenoAdicional (int): oxígeno disponible después de cubrir lo requerido.
+        energiaSuficiente (bool): indica si la energía alcanza lo requerido.
+        energiaAdicional (int): energía disponible después de cubrir lo requerido.
+        provisionesSuficientes (bool): indica si las provisiones alcanzan lo requerido.
+        provisionesAdicionales (int): provisiones disponibles después de cubrir lo requerido.
+
+    Retorna:
+        str: RIESGO_MAYOR, RIESGO_MEDIO o RIESGO_BAJO.
+    """
+    if (
+        not combustibleSuficiente
+        or not oxigenoSuficiente
+        or not energiaSuficiente
+        or not provisionesSuficientes
+    ):
+        return RIESGO_MAYOR
+
+    if (
+        combustibleAdicional < MARGEN_COMBUSTIBLE_MINIMO
+        or oxigenoAdicional < MARGEN_RECURSOS_MINIMO
+        or energiaAdicional < MARGEN_RECURSOS_MINIMO
+        or provisionesAdicionales < MARGEN_RECURSOS_MINIMO
+    ):
         return RIESGO_MEDIO
+
     return RIESGO_BAJO
 
 
+
 def autorizarLanzamiento(mision, bitacora):
-    """Evalúa todas las condiciones de lanzamiento, actualiza el estado de la misión y registra el resultado en la bitácora."""
+    """
+    Evalúa los recursos, clasifica el riesgo, actualiza el estado y registra
+    el resultado de la autorización en la bitácora.
+
+    Parámetros:
+        mision (dict): estado de la misión con recursos disponibles y datos del viaje.
+        bitacora (list): lista donde se registra el resultado del lanzamiento.
+
+    Retorna:
+        bool: True si todos los recursos son suficientes; False en caso contrario.
+    """
     requeridos = calcularRecursosRequeridos(mision["diasViaje"], mision["tripulantes"])
 
-    print(f"\n--- Evaluación de lanzamiento: {mision['nombre']} ---")
+    print(f"\\n--- Evaluación de lanzamiento: {mision['nombre']} ---")
     print(
         f"Destino: {mision['destino']} | Tripulantes: {mision['tripulantes']} | "
         f"Duración del viaje de ida: {mision['diasViaje']} días"
@@ -255,11 +331,27 @@ def autorizarLanzamiento(mision, bitacora):
         mision["provisiones"],
         requeridos["provisiones"],
     )
+
+    oxigenoSuficiente = mision["oxigeno"] >= requeridos["oxigeno"]
+    oxigenoAdicional = mision["oxigeno"] - requeridos["oxigeno"]
     energiaSuficiente = mision["energia"] >= requeridos["energia"]
+    energiaAdicional = mision["energia"] - requeridos["energia"]
+    provisionesSuficientes = mision["provisiones"] >= requeridos["provisiones"]
+    provisionesAdicionales = mision["provisiones"] - requeridos["provisiones"]
+
     if not energiaSuficiente:
         print("La energía disponible no es suficiente.")
 
-    nivelRiesgo = determinarNivelRiesgo(combustibleAdicional, tripulacionAbastecida)
+    nivelRiesgo = determinarNivelRiesgo(
+        combustibleSuficiente,
+        combustibleAdicional,
+        oxigenoSuficiente,
+        oxigenoAdicional,
+        energiaSuficiente,
+        energiaAdicional,
+        provisionesSuficientes,
+        provisionesAdicionales,
+    )
     print(f"Nivel de riesgo: {nivelRiesgo}")
 
     autorizado = combustibleSuficiente and tripulacionAbastecida and energiaSuficiente
@@ -273,6 +365,7 @@ def autorizarLanzamiento(mision, bitacora):
         bitacora.append("Lanzamiento no autorizado.")
 
     return autorizado
+
 
 
 # Funciones de viaje e incidentes 
@@ -363,7 +456,7 @@ def simularViaje(mision, bitacora):
         print(f"La nave llegó al destino en {diaActual} días.")
         bitacora.append(f"{mision['destino']} alcanzado.")
     else:
-        mision["estado"] = ESTADO_FALLIDA
+        mision["estado"] = ESTADO_FALLIDO
         bitacora.append(f"Viaje interrumpido en el día {diaActual + 1}. Misión fallida.")
 
     return llego
@@ -392,53 +485,70 @@ def realizarActividad(mision, actividad, puntuaciones, bitacora):
 
 
 def ejecutarExploracion(mision, puntuaciones, bitacora):
-    """Presenta el menú de actividades mientras se cumplan las tres condiciones de permanencia."""
+    """
+    Gestiona las actividades científicas en el destino, actualiza los recursos,
+    puntos, muestras, puntuaciones y eventos de la misión.
+
+    Parámetros:
+        mision (dict): estado de la misión que se actualiza durante la exploración.
+        puntuaciones (list): lista donde se agregan los puntos de cada actividad.
+        bitacora (list): lista donde se registran los eventos de exploración.
+
+    Retorna:
+        int: cantidad de actividades realizadas durante esta sesión.
+    """
     actividadesSesion = 0
-    finalizar = False
-    recursosSuficientes = True
 
-    print(f"\n--- Exploración en {mision['destino']} ---")
-    while (
-        not finalizar
-        and recursosSuficientes
-        and mision["energia"] >= ENERGIA_MINIMA_ACTIVIDAD
-    ):
-        print(f"\nEnergía: {mision['energia']} | Provisiones: {mision['provisiones']}")
-        for indice, actividad in enumerate(ACTIVIDADES):
-            print(
-                f"{indice + 1}. {actividad['nombre']} (energía {actividad['energia']}, "
-                f"provisiones {actividad['provisiones']}, puntos {actividad['puntos']})"
-            )
-        print(f"{OPCION_FINALIZAR_EXPLORACION}. Finalizar exploración")
-        opcion = leerEnteroPositivo("Seleccione una actividad: ", 0)
+    if not haLlegadoAlDestino(mision):
+        print("No se puede explorar: la nave todavía no ha alcanzado el destino.")
+    elif mision["exploracionRealizada"]:
+        print("La exploración de este destino ya fue realizada.")
+    else:
+        finalizar = False
+        recursosSuficientes = True
 
-        match opcion:
-            case 1 | 2 | 3:
-                indiceActividad = opcion - 1
-                recursosSuficientes = realizarActividad(
-                    mision, ACTIVIDADES[indiceActividad], puntuaciones, bitacora
+        print(f"\\n--- Exploración en {mision['destino']} ---")
+        while (
+            not finalizar
+            and recursosSuficientes
+            and mision["energia"] >= ENERGIA_MINIMA_ACTIVIDAD
+        ):
+            print(f"\\nEnergía: {mision['energia']} | Provisiones: {mision['provisiones']}")
+            for indice, actividad in enumerate(ACTIVIDADES):
+                print(
+                    f"{indice + 1}. {actividad['nombre']} (energía {actividad['energia']}, "
+                    f"provisiones {actividad['provisiones']}, puntos {actividad['puntos']})"
                 )
-                if recursosSuficientes:
-                    actividadesSesion += 1
-                    if indiceActividad == INDICE_RECOLECTAR_MUESTRA:
-                        mision["muestras"] += 1
-                        bitacora.append("Muestra recolectada.")
-            case 4:
-                finalizar = True
-            case _:
-                print("Opción no válida.")
+            print(f"{OPCION_FINALIZAR_EXPLORACION}. Finalizar exploración")
+            opcion = leerEnteroPositivo("Seleccione una actividad: ", 0)
 
-    if not finalizar and recursosSuficientes:
-        print("No queda energía para ninguna actividad. La exploración finaliza.")
+            match opcion:
+                case 1 | 2 | 3:
+                    indiceActividad = opcion - 1
+                    recursosSuficientes = realizarActividad(
+                        mision, ACTIVIDADES[indiceActividad], puntuaciones, bitacora
+                    )
+                    if recursosSuficientes:
+                        actividadesSesion += 1
+                        if indiceActividad == INDICE_RECOLECTAR_MUESTRA:
+                            mision["muestras"] += 1
+                            bitacora.append("Muestra recolectada.")
+                case 4:
+                    finalizar = True
+                case _:
+                    print("Opción no válida.")
 
-    mision["exploracionRealizada"] = True
-    bitacora.append("Exploración finalizada.")
-    print("\n--- Resumen de la exploración ---")
-    print(f"Actividades realizadas: {mision['actividades']}")
-    print(f"Muestras recolectadas: {mision['muestras']}")
-    print(f"Puntos científicos: {mision['puntos']}")
-    print(f"Energía restante: {mision['energia']} unidades")
-    print(f"Provisiones restantes: {mision['provisiones']} unidades")
+        if not finalizar and recursosSuficientes:
+            print("No queda energía para ninguna actividad. La exploración finaliza.")
+
+        mision["exploracionRealizada"] = True
+        bitacora.append("Exploración finalizada.")
+        print("\\n--- Resumen de la exploración ---")
+        print(f"Actividades realizadas: {mision['actividades']}")
+        print(f"Muestras recolectadas: {mision['muestras']}")
+        print(f"Puntos científicos: {mision['puntos']}")
+        print(f"Energía restante: {mision['energia']} unidades")
+        print(f"Provisiones restantes: {mision['provisiones']} unidades")
 
     return actividadesSesion
 
@@ -562,36 +672,48 @@ def ordenarPuntuaciones(puntuaciones, ascendente):
 
 
 def mostrarResultadosCientificos(puntuaciones):
-    """Submenú para ver estadísticas y ordenar las puntuaciones."""
-    opcion = 0
-    while opcion != OPCION_VOLVER:
-        print("\n--- Resultados científicos ---")
-        print("1. Ver puntuaciones y estadísticas")
-        print("2. Ordenar de menor a mayor")
-        print("3. Ordenar de mayor a menor")
-        print("4. Volver al menú principal")
-        opcion = leerEnteroPositivo("Seleccione una opción: ", 0)
+    """
+    Muestra estadísticas de las puntuaciones y permite ordenar la lista
+    de menor a mayor o de mayor a menor.
 
-        match opcion:
-            case 1:
-                estadisticas = calcularEstadisticas(puntuaciones)
-                if estadisticas["cantidad"] == 0:
-                    print("No se han realizado actividades científicas.")
-                else:
+    Parámetros:
+        puntuaciones (list): lista de puntuaciones obtenidas en las actividades.
+
+    Retorna:
+        None: presenta los resultados directamente en consola.
+    """
+    if len(puntuaciones) == 0:
+        print("No se han realizado actividades científicas.")
+    else:
+        opcion = 0
+        while opcion != OPCION_VOLVER:
+            print("\\n--- Resultados científicos ---")
+            print("1. Ver puntuaciones y estadísticas")
+            print("2. Ordenar de menor a mayor")
+            print("3. Ordenar de mayor a menor")
+            print("4. Volver al menú principal")
+            opcion = leerEnteroPositivo("Seleccione una opción: ", 0)
+
+            match opcion:
+                case 1:
+                    estadisticas = calcularEstadisticas(puntuaciones)
                     print(f"Puntuaciones: {puntuaciones}")
                     print(f"Cantidad de actividades: {estadisticas['cantidad']}")
                     print(f"Total de puntos: {estadisticas['total']}")
                     print(f"Promedio por actividad: {estadisticas['promedio']:.2f}")
                     print(f"Mayor puntuación: {estadisticas['mayor']}")
                     print(f"Menor puntuación: {estadisticas['menor']}")
-            case 2:
-                print(f"Menor a mayor: {ordenarPuntuaciones(puntuaciones, True)}")
-            case 3:
-                print(f"Mayor a menor: {ordenarPuntuaciones(puntuaciones, False)}")
-            case 4:
-                print("Volviendo al menú principal.")
-            case _:
-                print("Opción no válida.")
+                case 2:
+                    print(f"Menor a mayor: {ordenarPuntuaciones(puntuaciones, True)}")
+                case 3:
+                    print(f"Mayor a menor: {ordenarPuntuaciones(puntuaciones, False)}")
+                case 4:
+                    print("Volviendo al menú principal.")
+                case _:
+                    print("Opción no válida.")
+
+    return None
+
 
 
 def haLlegadoAlDestino(mision):
@@ -726,10 +848,9 @@ def main():
 
         match opcion:
             case 1:
-                mision = prepararMision()
                 bitacora = []
                 puntuaciones = []
-                bitacora.append(f"Misión creada: {mision['nombre']} hacia {mision['destino']}.")
+                mision = prepararMision(bitacora)
                 print("Misión preparada correctamente.")
             case 2:
                 if hayMision:
@@ -774,7 +895,7 @@ def main():
             case 10:
                 if not hayMision:
                     print("No hay una misión preparada.")
-                elif haLlegadoAlDestino(mision) or mision["estado"] == ESTADO_FALLIDA:
+                elif haLlegadoAlDestino(mision) or mision["estado"] == ESTADO_FALLIDO:
                     mostrarResumenFinal(mision)
                 else:
                     print("La misión todavía no ha viajado; no existe un resultado final.")
