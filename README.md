@@ -265,6 +265,43 @@ Estudiantes
 - Gabriel Méndez Cantillano
 - Isaac Peña Brenes
 
+- # Misión Órbita — código actualizado y cinco diagramas de flujo
+
+## Contenido
+
+- `codigo/mision_orbita_actualizado.py`: programa completo integrado.
+- `diagramas_png/`: los cinco diagramas en PNG para insertar en el informe.
+- `diagramas_editables/`: los mismos diagramas en formato `.drawio`, editables en diagrams.net.
+- `VISTA_PREVIA_5_DIAGRAMAS.png`: vista general de los cinco diagramas.
+- `CAMBIOS_REALIZADOS.md`: resumen de los ajustes hechos según la rúbrica.
+- `PRUEBAS_FUNCIONALES.csv`: evidencia de las 13 pruebas funcionales ejecutadas.
+
+## Funciones diagramadas
+
+Los nombres se conservan como aparecen en el código fuente (camelCase):
+
+1. `prepararMision(bitacora)`
+2. `verificarRecursosTripulacion(oxigeno, oxigenoRequerido, provisiones, provisionesRequeridas)`
+3. `autorizarLanzamiento(mision, bitacora)`
+4. `ejecutarExploracion(mision, puntuaciones, bitacora)`
+5. `mostrarResultadosCientificos(puntuaciones)`
+
+## Cómo ejecutar
+
+Se requiere Python 3.10 o posterior porque el programa utiliza `match/case`.
+Desde la carpeta `codigo`, ejecutar:
+
+```bash
+python mision_orbita_actualizado.py
+```
+
+No requiere instalar paquetes externos.
+
+## Convenciones de los diagramas
+
+Los diagramas utilizan fondo negro, figuras y texto blancos, conectores sin punta de flecha y recorridos ortogonales de 90 grados. Los óvalos de `Inicio` y `Fin` no contienen instrucciones; el nombre de la función aparece en el primer bloque de proceso. Las condiciones usan los mismos nombres de variables y constantes del programa.
+
+
 
 
 
